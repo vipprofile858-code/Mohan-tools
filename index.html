@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohan | Daily Problem Solver</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: rgba(17, 25, 40, 0.72);
+      --bg-input: rgba(10, 15, 28, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-focus: rgba(56, 189, 248, 0.65);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #c084fc;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --radius: 18px;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient Glow Orbs */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.25;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--accent-1);
+      top: -90px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: var(--accent-3);
+      bottom: -120px;
+      right: -100px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+      flex: 1;
+    }
+
+    /* Header & Branding */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #bae6fd;
+      letter-spacing: 0.3px;
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+
+    .brand-name {
+      font-size: clamp(2.6rem, 8vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #e879f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .brand-tagline {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.32));
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Tool Panels */
+    .panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.18);
+      color: #c7d2fe;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      color: var(--text-main);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Result Box */
+    .result-box {
+      margin-top: auto;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-main {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .result-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    /* Pomodoro Timer */
+    .timer-presets {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .preset-btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-1);
+      color: #ffffff;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 6px auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 200px;
+      height: 200px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear;
+    }
+
+    .timer-display {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-time {
+      font-size: 2.3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .timer-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* To-Do List */
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-del {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .todo-del:hover {
+      background: rgba(248, 113, 113, 0.15);
+    }
+
+    /* Unit Converter */
+    .conv-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swap-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(129, 140, 248, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #ffffff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease;
+    }
+
+    .swap-btn:hover {
+      transform: rotate(180deg);
+    }
+
+    /* Password Generator */
+    .pass-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .pass-output {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      color: #38bdf8;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .strength-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-1);
+    }
+
+    /* Scratchpad */
+    #scratchpad {
+      min-height: 210px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .note-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px 16px 28px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    footer strong {
+      color: #e2e8f0;
+    }
+
+    /* Responsive */
+    @media (max-width: 780px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .swap-row {
+        grid-template-columns: 1fr;
+      }
+      .swap-btn {
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="container">
+    <!-- Branding Header -->
+    <header>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        Built by Mohan
+      </div>
+      <h1 class="brand-name">MOHAN</h1>
+      <p class="brand-tagline">All-in-One Daily Problem Solver — Fast, clean, and works completely offline.</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="money">₹ Money &amp; %</button>
+      <button class="tab-btn" data-tab="focus">⏱ Focus &amp; Tasks</button>
+      <button class="tab-btn" data-tab="units">⇄ Unit Converter</button>
+      <button class="tab-btn" data-tab="tools">🔐 Password &amp; Notes</button>
+    </nav>
+
+    <!-- TAB 1: MONEY & % SOLVER -->
+    <section id="money" class="panel active">
+      <div class="grid-3">
+        <!-- Discount Calculator -->
+        <div class="card">
+          <div class="card-title">
+            Discount Finder
+            <span class="badge">₹ INR</span>
+          </div>
+          <div class="field">
+            <label for="disc-price">Original Price (₹)</label>
+            <input type="number" id="disc-price" placeholder="e.g. 1999" min="0" />
+          </div>
+          <div class="field">
+            <label for="disc-pct">Discount (%)</label>
+            <input type="number" id="disc-pct" placeholder="e.g. 25" min="0" max="100" />
+          </div>
+          <div class="result-box">
+            <div class="result-sub">Final Price</div>
+            <div class="result-main" id="disc-final">₹0.00</div>
+            <div class="result-sub" id="disc-save">You save: ₹0.00</div>
+          </div>
+        </div>
+
+        <!-- Group Bill Splitter -->
+        <div class="card">
+          <div class="card-title">
+            Bill Splitter
+            <span class="badge">Group</span>
+          </div>
+          <div class="field">
+            <label for="bill-total">Total Bill (₹)</label>
+            <input type="number" id="bill-total" placeholder="e.g. 1200" min="0" />
+          </div>
+          <div class="row">
+            <div class="field" style="flex:1">
+              <label for="bill-people">People</label>
+              <input type="number" id="bill-people" value="2" min="1" />
+            </div>
+            <div class="field" style="flex:1">
+              <label for="bill-tip">Tip (%)</label>
+              <input type="number" id="bill-tip" value="0" min="0" />
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="result-sub">Each Person Pays</div>
+            <div class="result-main" id="bill-each">₹0.00</div>
+            <div class="result-sub" id="bill-grand">Total with tip: ₹0.00</div>
+          </div>
+        </div>
+
+        <!-- Exam Percentage & Grade -->
+        <div class="card">
+          <div class="card-title">
+            Exam % &amp; Grade
+            <span class="badge">Study</span>
+          </div>
+          <div class="field">
+            <label for="exam-got">Marks Obtained</label>
+            <input type="number" id="exam-got" placeholder="e.g. 435" min="0" />
+          </div>
+          <div class="field">
+            <label for="exam-max">Total Marks</label>
+            <input type="number" id="exam-max" placeholder="e.g. 500" min="1" />
+          </div>
+          <div class="result-box">
+            <div class="result-sub">Percentage</div>
+            <div class="result-main" id="exam-pct">0.00%</div>
+            <div class="result-sub" id="exam-grade">Grade: —</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FOCUS & TASKS -->
+    <section id="focus" class="panel">
+      <div class="grid-2">
+        <!-- Pomodoro Timer -->
+        <div class="card">
+          <div class="card-title">
+            Pomodoro Focus Timer
+            <span class="badge">Deep Work</span>
+          </div>
+          <div class="timer-presets">
+            <button class="preset-btn active" data-mins="25">25m Focus</button>
+            <button class="preset-btn" data-mins="15">15m Sprint</button>
+            <button class="preset-btn" data-mins="5">5m Break</button>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#c084fc" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="100" cy="100" r="84" />
+              <circle class="ring-progress" id="timer-ring" cx="100" cy="100" r="84" />
+            </svg>
+            <div class="timer-display">
+              <div class="timer-time" id="timer-text">25:00</div>
+              <div class="timer-status" id="timer-state">Ready</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button class="btn btn-primary" id="timer-toggle">Start</button>
+            <button class="btn btn-secondary" id="timer-reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Persistent To-Do List -->
+        <div class="card">
+          <div class="card-title">
+            Task Tracker
+            <span class="badge" id="todo-count">0 left</span>
+          </div>
+          <div class="row">
+            <input type="text" id="todo-input" placeholder="Add a new task..." />
+            <button class="btn btn-primary" id="todo-add">Add</button>
+          </div>
+          <ul class="todo-list" id="todo-list"></ul>
+          <div class="row" style="justify-content: flex-end; margin-top: auto;">
+            <button class="btn btn-danger" id="todo-clear">Clear Completed</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE UNIT CONVERTER -->
+    <section id="units" class="panel">
+      <div class="card">
+        <div class="card-title">
+          Live Unit Converter
+          <span class="badge">Instant</span>
+        </div>
+        <div class="conv-cats" id="conv-cats">
+          <button class="preset-btn active" data-cat="length">Length</button>
+          <button class="preset-btn" data-cat="weight">Weight</button>
+          <button class="preset-btn" data-cat="temp">Temperature</button>
+          <button class="preset-btn" data-cat="data">Digital Storage</button>
+        </div>
+
+        <div class="swap-row">
+          <div class="field">
+            <label for="unit-from-val">From</label>
+            <input type="number" id="unit-from-val" value="1" />
+            <select id="unit-from"></select>
+          </div>
+
+          <button class="swap-btn" id="unit-swap" title="Swap units">⇄</button>
+
+          <div class="field">
+            <label for="unit-to-val">To</label>
+            <input type="text" id="unit-to-val" readonly />
+            <select id="unit-to"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PASSWORD & NOTES -->
+    <section id="tools" class="panel">
+      <div class="grid-2">
+        <!-- Password Generator -->
+        <div class="card">
+          <div class="card-title">
+            Password Generator
+            <span class="badge" id="pass-strength-label">Strong</span>
+          </div>
+          <div class="pass-box">
+            <div class="pass-output" id="pass-output">Generating...</div>
+            <button class="btn btn-secondary" id="pass-copy">Copy</button>
+          </div>
+          <div class="strength-bar">
+            <div class="strength-fill" id="pass-strength-bar"></div>
+          </div>
+
+          <div class="field">
+            <label for="pass-len">Length: <strong id="pass-len-val">16</strong></label>
+            <input type="range" id="pass-len" min="8" max="32" value="16" />
+          </div>
+
+          <div class="checks-grid">
+            <label class="check-label"><input type="checkbox" id="opt-upper" checked /> Uppercase (A-Z)</label>
+            <label class="check-label"><input type="checkbox" id="opt-lower" checked /> Lowercase (a-z)</label>
+            <label class="check-label"><input type="checkbox" id="opt-num" checked /> Numbers (0-9)</label>
+            <label class="check-label"><input type="checkbox" id="opt-sym" checked /> Symbols (!@#$)</label>
+          </div>
+
+          <button class="btn btn-primary" id="pass-gen">Generate New Password</button>
+        </div>
+
+        <!-- Quick Scratchpad -->
+        <div class="card">
+          <div class="card-title">
+            Quick Scratchpad
+            <span class="badge" id="note-saved">Auto-saved</span>
+          </div>
+          <textarea id="scratchpad" placeholder="Type quick notes, formulas, or ideas here... Automatically saved in your browser."></textarea>
+          <div class="note-stats">
+            <span id="note-counts">0 words • 0 chars</span>
+            <div class="row">
+              <button class="btn btn-secondary" id="note-copy">Copy</button>
+              <button class="btn btn-danger" id="note-clear">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Crafted with precision by <strong>Mohan</strong>
+  </footer>
+
+  <script>
+    // ---------- Helper: Safe Storage & Copy ----------
+    function saveStore(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function loadStore(key, fallback) {
+      try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; }
+    }
+    function copyText(text, btn) {
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // ---------- Tab Switching ----------
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ---------- 1. Money & % Calculators ----------
+    const discPrice = document.getElementById("disc-price");
+    const discPct = document.getElementById("disc-pct");
+    function calcDiscount() {
+      const p = parseFloat(discPrice.value) || 0;
+      const d = Math.min(100, Math.max(0, parseFloat(discPct.value) || 0));
+      const save = (p * d) / 100;
+      const final = p - save;
+      document.getElementById("disc-final").textContent = "₹" + final.toFixed(2);
+      document.getElementById("disc-save").textContent = "You save: ₹" + save.toFixed(2);
+    }
+    discPrice.addEventListener("input", calcDiscount);
+    discPct.addEventListener("input", calcDiscount);
+
+    const billTotal = document.getElementById("bill-total");
+    const billPeople = document.getElementById("bill-people");
+    const billTip = document.getElementById("bill-tip");
+    function calcBill() {
+      const total = Math.max(0, parseFloat(billTotal.value) || 0);
+      const people = Math.max(1, parseInt(billPeople.value, 10) || 1);
+      const tip = Math.max(0, parseFloat(billTip.value) || 0);
+      const grand = total + (total * tip) / 100;
+      const each = grand / people;
+      document.getElementById("bill-each").textContent = "₹" + each.toFixed(2);
+      document.getElementById("bill-grand").textContent = "Total with tip: ₹" + grand.toFixed(2);
+    }
+    [billTotal, billPeople, billTip].forEach((el) => el.addEventListener("input", calcBill));
+
+    const examGot = document.getElementById("exam-got");
+    const examMax = document.getElementById("exam-max");
+    function calcExam() {
+      const got = parseFloat(examGot.value);
+      const max = parseFloat(examMax.value);
+      if (isNaN(got) || isNaN(max) || max <= 0) {
+        document.getElementById("exam-pct").textContent = "0.00%";
+        document.getElementById("exam-grade").textContent = "Grade: —";
+        return;
+      }
+      const pct = (got / max) * 100;
+      let grade = "F";
+      if (pct >= 90) grade = "A+ (Outstanding)";
+      else if (pct >= 80) grade = "A (Excellent)";
+      else if (pct >= 70) grade = "B (Very Good)";
+      else if (pct >= 60) grade = "C (Good)";
+      else if (pct >= 40) grade = "D (Pass)";
+      document.getElementById("exam-pct").textContent = pct.toFixed(2) + "%";
+      document.getElementById("exam-grade").textContent = "Grade: " + grade;
+    }
+    examGot.addEventListener("input", calcExam);
+    examMax.addEventListener("input", calcExam);
+
+    // ---------- 2. Pomodoro Timer & Web Audio Beep ----------
+    const ring = document.getElementById("timer-ring");
+    const CIRC = 2 * Math.PI * 84;
+    ring.style.strokeDasharray = CIRC;
+    ring.style.strokeDashoffset = 0;
+
+    let totalSeconds = 25 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerId = null;
+
+    const timerText = document.getElementById("timer-text");
+    const timerState = document.getElementById("timer-state");
+    const timerToggle = document.getElementById("timer-toggle");
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.25 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.25 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.25);
+          osc.stop(ctx.currentTime + idx * 0.25 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const s = String(remainingSeconds % 60).padStart(2, "0");
+      timerText.textContent = `${m}:${s}`;
+      const progress = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
+      ring.style.strokeDashoffset = CIRC * (1 - progress);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      timerToggle.textContent = "Start";
+    }
+
+    document.querySelectorAll("#focus .preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopTimer();
+        document.querySelectorAll("#focus .preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        totalSeconds = parseInt(btn.dataset.mins, 10) * 60;
+        remainingSeconds = totalSeconds;
+        timerState.textContent = "Ready";
+        renderTimer();
+      });
+    });
+
+    timerToggle.addEventListener("click", () => {
+      if (timerId) {
+        stopTimer();
+        timerState.textContent = "Paused";
+      } else {
+        if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+        timerState.textContent = "Focusing...";
+        timerToggle.textContent = "Pause";
+        timerId = setInterval(() => {
+          remainingSeconds--;
+          renderTimer();
+          if (remainingSeconds <= 0) {
+            stopTimer();
+            timerState.textContent = "Session Complete!";
+            playChime();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timer-reset").addEventListener("click", () => {
+      stopTimer();
+      remainingSeconds = totalSeconds;
+      timerState.textContent = "Ready";
+      renderTimer();
+    });
+    renderTimer();
+
+    // ---------- To-Do List ----------
+    let todos = [];
+    try { todos = JSON.parse(loadStore("mohan_todos", "[]")); } catch (e) { todos = []; }
+
+    const todoInput = document.getElementById("todo-input");
+    const todoList = document.getElementById("todo-list");
+    const todoCount = document.getElementById("todo-count");
+
+    function renderTodos() {
+      todoList.innerHTML = "";
+      let left = 0;
+      todos.forEach((t, idx) => {
+        if (!t.done) left++;
+        const li = document.createElement("li");
+        li.className = "todo-item" + (t.done ? " done" : "");
+
+        const label = document.createElement("label");
+        label.className = "todo-left";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = t.done;
+        cb.addEventListener("change", () => {
+          todos[idx].done = cb.checked;
+          saveTodos();
+        });
+        const span = document.createElement("span");
+        span.className = "todo-text";
+        span.textContent = t.text;
+        label.append(cb, span);
+
+        const del = document.createElement("button");
+        del.className = "todo-del";
+        del.textContent = "✕";
+        del.title = "Delete task";
+        del.addEventListener("click", () => {
+          todos.splice(idx, 1);
+          saveTodos();
+        });
+
+        li.append(label, del);
+        todoList.appendChild(li);
+      });
+      todoCount.textContent = `${left} left`;
+    }
+
+    function saveTodos() {
+      saveStore("mohan_todos", JSON.stringify(todos));
+      renderTodos();
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+      if (!text) return;
+      todos.unshift({ text, done: false });
+      todoInput.value = "";
+      saveTodos();
+    }
+
+    document.getElementById("todo-add").addEventListener("click", addTodo);
+    todoInput.addEventListener("keydown", (e) => { if (e.key === "Enter") addTodo(); });
+    document.getElementById("todo-clear").addEventListener("click", () => {
+      todos = todos.filter((t) => !t.done);
+      saveTodos();
+    });
+    renderTodos();
+
+    // ---------- 3. Live Unit Converter ----------
+    const unitData = {
+      length: {
+        m: { label: "Meters (m)", factor: 1 },
+        km: { label: "Kilometers (km)", factor: 1000 },
+        cm: { label: "Centimeters (cm)", factor: 0.01 },
+        mm: { label: "Millimeters (mm)", factor: 0.001 },
+        ft: { label: "Feet (ft)", factor: 0.3048 },
+        in: { label: "Inches (in)", factor: 0.0254 },
+        mi: { label: "Miles (mi)", factor: 1609.344 }
+      },
+      weight: {
+        kg: { label: "Kilograms (kg)", factor: 1000 },
+        g: { label: "Grams (g)", factor: 1 },
+        mg: { label: "Milligrams (mg)", factor: 0.001 },
+        lb: { label: "Pounds (lb)", factor: 453.59237 },
+        oz: { label: "Ounces (oz)", factor: 28.3495231 }
+      },
+      temp: {
+        C: { label: "Celsius (°C)" },
+        F: { label: "Fahrenheit (°F)" },
+        K: { label: "Kelvin (K)" }
+      },
+      data: {
+        B: { label: "Bytes (B)", factor: 1 },
+        KB: { label: "Kilobytes (KB)", factor: 1024 },
+        MB: { label: "Megabytes (MB)", factor: 1048576 },
+        GB: { label: "Gigabytes (GB)", factor: 1073741824 },
+        TB: { label: "Terabytes (TB)", factor: 1099511627776 }
+      }
+    };
+
+    let currentCat = "length";
+    const unitFrom = document.getElementById("unit-from");
+    const unitTo = document.getElementById("unit-to");
+    const unitFromVal = document.getElementById("unit-from-val");
+    const unitToVal = document.getElementById("unit-to-val");
+
+    function populateUnits(cat) {
+      currentCat = cat;
+      const units = unitData[cat];
+      unitFrom.innerHTML = "";
+      unitTo.innerHTML = "";
+      Object.keys(units).forEach((key) => {
+        unitFrom.add(new Option(units[key].label, key));
+        unitTo.add(new Option(units[key].label, key));
+      });
+      unitFrom.selectedIndex = 0;
+      unitTo.selectedIndex = 1;
+      convertUnits();
+    }
+
+    function convertUnits() {
+      const val = parseFloat(unitFromVal.value);
+      if (isNaN(val)) {
+        unitToVal.value = "";
+        return;
+      }
+      const from = unitFrom.value;
+      const to = unitTo.value;
+      let res = 0;
+
+      if (currentCat === "temp") {
+        let c = val;
+        if (from === "F") c = (val - 32) * (5 / 9);
+        else if (from === "K") c = val - 273.15;
+
+        if (to === "C") res = c;
+        else if (to === "F") res = c * (9 / 5) + 32;
+        else if (to === "K") res = c + 273.15;
+      } else {
+        const base = val * unitData[currentCat][from].factor;
+        res = base / unitData[currentCat][to].factor;
+      }
+
+      unitToVal.value = Number(res.toPrecision(8)).toString();
+    }
+
+    document.querySelectorAll("#conv-cats .preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#conv-cats .preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        populateUnits(btn.dataset.cat);
+      });
+    });
+
+    [unitFromVal, unitFrom, unitTo].forEach((el) => el.addEventListener("input", convertUnits));
+    document.getElementById("unit-swap").addEventListener("click", () => {
+      const temp = unitFrom.value;
+      unitFrom.value = unitTo.value;
+      unitTo.value = temp;
+      convertUnits();
+    });
+    populateUnits("length");
+
+    // ---------- 4. Password Generator ----------
+    const passOut = document.getElementById("pass-output");
+    const passLen = document.getElementById("pass-len");
+    const passLenVal = document.getElementById("pass-len-val");
+    const optUpper = document.getElementById("opt-upper");
+    const optLower = document.getElementById("opt-lower");
+    const optNum = document.getElementById("opt-num");
+    const optSym = document.getElementById("opt-sym");
+    const strengthBar = document.getElementById("pass-strength-bar");
+    const strengthLabel = document.getElementById("pass-strength-label");
+
+    function generatePassword() {
+      const sets = [];
+      if (optUpper.checked) sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+      if (optLower.checked) sets.push("abcdefghijklmnopqrstuvwxyz");
+      if (optNum.checked) sets.push("0123456789");
+      if (optSym.checked) sets.push("!@#$%^&*()-_=+[]{}?");
+
+      if (sets.length === 0) {
+        optLower.checked = true;
+        sets.push("abcdefghijklmnopqrstuvwxyz");
+      }
+
+      const pool = sets.join("");
+      const len = parseInt(passLen.value, 10);
+      const rand = new Uint32Array(len);
+      window.crypto.getRandomValues(rand);
+
+      let pwd = "";
+      for (let i = 0; i < len; i++) {
+        pwd += pool[rand[i] % pool.length];
+      }
+      passOut.textContent = pwd;
+
+      // Strength score
+      let score = sets.length * 20 + (len >= 12 ? 10 : 0) + (len >= 16 ? 10 : 0);
+      score = Math.min(100, score);
+      strengthBar.style.width = score + "%";
+
+      if (score < 45) {
+        strengthBar.style.background = "#f87171";
+        strengthLabel.textContent = "Weak";
+      } else if (score < 75) {
+        strengthBar.style.background = "#fbbf24";
+        strengthLabel.textContent = "Medium";
+      } else if (score < 95) {
+        strengthBar.style.background = "#38bdf8";
+        strengthLabel.textContent = "Strong";
+      } else {
+        strengthBar.style.background = "#34d399";
+        strengthLabel.textContent = "Very Strong";
+      }
+    }
+
+    passLen.addEventListener("input", () => {
+      passLenVal.textContent = passLen.value;
+      generatePassword();
+    });
+    [optUpper, optLower, optNum, optSym].forEach((el) => el.addEventListener("change", generatePassword));
+    document.getElementById("pass-gen").addEventListener("click", generatePassword);
+    document.getElementById("pass-copy").addEventListener("click", (e) => copyText(passOut.textContent, e.target));
+    generatePassword();
+
+    // ---------- Quick Scratchpad ----------
+    const scratchpad = document.getElementById("scratchpad");
+    const noteCounts = document.getElementById("note-counts");
+    const noteSaved = document.getElementById("note-saved");
+
+    function updateNoteStats() {
+      const text = scratchpad.value;
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      noteCounts.textContent = `${words} words • ${chars} chars`;
+    }
+
+    scratchpad.value = loadStore("mohan_notes", "");
+    updateNoteStats();
+
+    scratchpad.addEventListener("input", () => {
+      saveStore("mohan_notes", scratchpad.value);
+      updateNoteStats();
+      noteSaved.textContent = "Saved ✓";
+      setTimeout(() => (noteSaved.textContent = "Auto-saved"), 1000);
+    });
+
+    document.getElementById("note-copy").addEventListener("click", (e) => copyText(scratchpad.value, e.target));
+    document.getElementById("note-clear").addEventListener("click", () => {
+      scratchpad.value = "";
+      saveStore("mohan_notes", "");
+      updateNoteStats();
+    });
+  </script>
+</body>
+</html>
